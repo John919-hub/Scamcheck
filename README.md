@@ -1,51 +1,197 @@
-# Scam Check (Kenya)
+# ScamCheck 🇰🇪
 
-Paste a suspicious message, phone number, paybill or link and get a plain-language verdict in
-English or Swahili. It never says "safe": the three outcomes are *likely scam*, *risky* and
-*we can't verify this*.
+**A Kenyan scam detection application that helps users identify suspicious messages, phone numbers, Paybills, Tills, and links.**
 
-Checks run in a fixed order:
+ScamCheck analyzes submitted information and provides a plain-language verdict in English or Swahili.
 
-1. Official facts and known scam rules (`checker/rules.py`)
-2. Community reports, stored only as keyed hashes (`checker/reports.py`)
-3. Optional AI check, last and deliberately weak (`checker/ai.py`)
+It uses three possible outcomes:
 
-## Run it
+- **Likely scam** – Evidence strongly indicates a scam.
+- **Risky** – Suspicious characteristics have been detected.
+- **We can't verify this** – Available information is insufficient to establish trustworthiness.
 
-Python 3.9 or newer.
+ScamCheck does not guarantee that any message or transaction is safe.
+
+## Features
+
+- Suspicious message analysis.
+- Phone number checking.
+- Paybill and Till number checking.
+- Suspicious link detection.
+- English and Swahili verdicts.
+- Official information and scam-rule checks.
+- Community scam reports stored using keyed hashes.
+- Optional AI-powered analysis.
+- Automated unit tests.
+
+## Technology Stack
+
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
+- JSON
+- Anthropic API (optional)
+
+## Project Structure
+
+```text
+Scamcheck/
+├── app.py
+├── checker/
+│   ├── ai.py
+│   ├── common.py
+│   ├── extract.py
+│   ├── lenders.py
+│   ├── reports.py
+│   ├── rules.py
+│   └── verdict.py
+├── data/
+│   ├── lenders.json
+│   └── official.json
+├── static/
+│   ├── app.js
+│   ├── index.html
+│   └── style.css
+├── tests/
+│   └── test_scamcheck.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Requirements
+
+- Python 3.9 or newer.
+- pip.
+- A web browser.
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/John919-hub/Scamcheck.git
+cd Scamcheck
+```
+
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m unittest discover -s tests   # expect: Ran 38 tests ... OK
-python app.py                          # open http://127.0.0.1:5000
 ```
 
-## Turn on the AI layer (optional)
+### 3. Activate the virtual environment
+
+**Windows Git Bash:**
 
 ```bash
-export ANTHROPIC_API_KEY="your-key"     # Windows PowerShell: $env:ANTHROPIC_API_KEY="your-key"
+source .venv/Scripts/activate
+```
+
+**Windows Command Prompt:**
+
+```cmd
+.venv\Scripts\activate
+```
+
+**Linux/macOS:**
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+## Running the Application
+
+Start ScamCheck:
+
+```bash
 python app.py
 ```
 
-Optional settings: `SCAMCHECK_MODEL` (default `claude-haiku-5-5`), `ANTHROPIC_VERSION`
-(default `2026-10-21`), `SCAMCHECK_REPORT_THRESHOLD` (default 3), `PORT` (default 5000).
-The AI path was tested only with a simulated reply, so test it once with a real key.
+Open your browser and visit:
 
-## Before real users touch it
+http://127.0.0.1:5000
 
-- `data/lenders.json` is a SAMPLE. Replace it with CBK's full directory of digital credit
-  providers, then set `"complete": true`.
-- Verify `data/official.json` (it includes `m-pesa.com`, which I did not verify) and add
-  verified paybills and tills.
-- Have a native Swahili speaker review the wording.
-- Test with real Kenyan scam and genuine messages and tune the rules in `checker/rules.py`.
-- For production use HTTPS and a real server (gunicorn or waitress), and configure your proxy
-  to pass real client addresses. Rate limits are in memory and reset on restart.
-- Register with the ODPC if required and get legal advice about the report feature.
+## Running Tests
 
-## Next step
+Run the automated test suite:
 
-WhatsApp, then USSD. All the logic is in `checker/`, separate from the web layer in `app.py`,
-so new channels can call `Checker.check(text, sender)` directly.
+```bash
+python -m unittest discover -s tests
+```
+
+## Optional AI Integration
+
+ScamCheck supports an optional Anthropic AI analysis layer.
+
+Set your API key before starting the application.
+
+**Windows PowerShell:**
+
+```powershell
+$env:ANTHROPIC_API_KEY="your-api-key"
+python app.py
+```
+
+**Linux/macOS:**
+
+```bash
+export ANTHROPIC_API_KEY="your-api-key"
+python app.py
+```
+
+The AI layer is optional. The application can perform its rule-based checks without it.
+
+Do not commit API keys or other secrets to GitHub.
+
+## How ScamCheck Works
+
+Checks are performed in a fixed order:
+
+1. **Official information and scam rules** – Checks known official information and suspicious patterns.
+2. **Community reports** – Checks submitted reports stored using keyed hashes.
+3. **Optional AI analysis** – Provides an additional, deliberately limited assessment.
+
+## Important Limitations
+
+ScamCheck is a prototype and should not be treated as an official financial verification service.
+
+Before public deployment:
+
+- Replace sample lender information with a verified, complete directory from the Central Bank of Kenya (CBK).
+- Verify official websites, Paybills, and Till numbers before treating them as trusted.
+- Have a native Swahili speaker review translations.
+- Test against genuine and fraudulent Kenyan messages.
+- Configure HTTPS and production-grade hosting.
+- Review privacy, data protection, and applicable legal requirements.
+- Test the optional AI integration with a real API key.
+
+Never assume that a message or transaction is safe simply because ScamCheck cannot identify a scam.
+
+## Future Development
+
+Planned improvements include:
+
+- WhatsApp integration.
+- USSD access.
+- Expanded Kenyan scam intelligence.
+- Improved scam detection rules.
+- More comprehensive official verification data.
+
+## Author
+
+**John919-hub**
+
+GitHub: https://github.com/John919-hub
+
+## License
+
+No license has been added yet. All rights are reserved unless a license is subsequently published.
