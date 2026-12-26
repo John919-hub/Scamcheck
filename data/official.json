@@ -1,0 +1,18 @@
+{
+  "_how_to": "Only add entries you have verified on the organisation's own official website or by calling them. A wrong entry here would tell people a scam is genuine. 'paybills' and 'tills' map the number to the registered business name.",
+  "safaricom_calls_from": "0722000000",
+  "brands": [
+    {
+      "name": "Safaricom",
+      "keywords": ["safaricom"],
+      "official_domains": ["safaricom.co.ke", "safaricom.com"]
+    },
+    {
+      "name": "M-PESA",
+      "keywords": ["mpesa"],
+      "official_domains": ["m-pesa.com", "safaricom.co.ke", "safaricom.com"]
+    }
+  ],
+  "paybills": {},
+  "tills": {}
+}

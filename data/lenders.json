@@ -1,0 +1,23 @@
+{
+  "complete": false,
+  "updated": "2026-09",
+  "source": "Starter sample compiled from news reports of CBK licence announcements. NOT complete and may be out of date. Replace it with the full list from CBK's Directory of Digital Credit Providers (centralbank.go.ke), then set \"complete\" to true.",
+  "lenders": [
+    {"name": "Inventure Mobile Limited", "trading": ["Tala"]},
+    {"name": "Jumo Kenya Limited"},
+    {"name": "Letshego Kenya Limited"},
+    {"name": "Numida Technologies Limited"},
+    {"name": "Fourth Generation Capital Limited", "trading": ["4G Capital"]},
+    {"name": "Kopo Kopo Inc. Kenya Ltd"},
+    {"name": "Nirvana Credit"},
+    {"name": "Onward Digital"},
+    {"name": "Payablu Credit"},
+    {"name": "Natal Tech Ltd"},
+    {"name": "Ambush Capital Limited", "trading": ["FlashPesa"]},
+    {"name": "Frictionless Enterprises Limited", "trading": ["M-Power"]},
+    {"name": "Leja Ltd"},
+    {"name": "Kikwetu Credit Ltd"},
+    {"name": "Mkulima Pay Ltd"},
+    {"name": "Hela Capital Limited"}
+  ]
+}

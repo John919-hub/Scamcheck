@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scam Check</title>
+  <meta name="description" content="Check a suspicious message, number, paybill or link before you send money.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="title">Scam Check</h1>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="sw" aria-pressed="false">Kiswahili</button>
+      </div>
+    </header>
+
+    <p id="lede" class="lede"></p>
+
+    <form id="form" novalidate>
+      <label for="text" id="label-text"></label>
+      <textarea id="text" rows="6" maxlength="2000" autocomplete="off" spellcheck="false"></textarea>
+
+      <details>
+        <summary id="sender-summary"></summary>
+        <label for="sender" id="label-sender" class="small"></label>
+        <input id="sender" type="text" maxlength="40" autocomplete="off">
+      </details>
+
+      <button type="submit" id="go" class="primary"></button>
+    </form>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="result" hidden aria-live="polite">
+      <div id="verdict" class="verdict">
+        <h2 id="headline"></h2>
+      </div>
+
+      <h3 id="h-why"></h3>
+      <ul id="reasons"></ul>
+
+      <h3 id="h-do"></h3>
+      <ol id="steps"></ol>
+
+      <div class="actions">
+        <button type="button" id="report" class="secondary"></button>
+        <p id="report-status" class="small" role="status"></p>
+      </div>
+
+      <p id="layers" class="small"></p>
+    </section>
+
+    <footer>
+      <p id="never" class="never"></p>
+      <p id="nosafe" class="small"></p>
+      <p id="privacy" class="small"></p>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
