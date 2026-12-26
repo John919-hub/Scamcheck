@@ -133,6 +133,30 @@ class RulesTests(unittest.TestCase):
         self.assertIn("lender_listed", codes(r))
         self.assertEqual(r["level"], "likely_scam")  # a real name never cancels a warning
 
+    def test_government_claim_with_non_government_domain(self):
+        r = self.c.check("KRA tax services are available at https://kra-refund.example")
+        self.assertIn("gov_link", codes(r))
+
+    def test_government_claim_with_government_domain(self):
+        r = self.c.check("KRA tax services are available at https://kra.go.ke")
+        self.assertNotIn("gov_link", codes(r))
+
+    def test_non_government_message_does_not_trigger_gov_link(self):
+        r = self.c.check("Our shop is open at https://example.com")
+        self.assertNotIn("gov_link", codes(r))
+
+    def test_unlisted_lender_when_list_is_complete(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "lenders.json"
+            path.write_text(
+                json.dumps({"complete": True, "lenders": []}),
+                encoding="utf-8",
+            )
+            self.c.lenders = Lenders(path)
+            r = self.c.check("QuickCash Loans offers instant loans, no CRB")
+            self.assertIn("lender_unlisted", codes(r))
+            self.assertNotIn("lender_unconfirmed", codes(r))
+
     def test_never_says_safe(self):
         samples = ["Hi are we meeting at 5pm?", "", "0722123456", "Happy birthday!",
                    "Your OTP is 123456. Do not share.", "Send PIN now guaranteed profit"]
@@ -284,11 +308,18 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/check", json={"text": "hello"}).status_code, 429)
 
     def test_headers_and_pages(self):
-        r = self.client.get("/")
-        self.assertEqual(r.status_code, 200)
-        self.assertIn("default-src 'self'", r.headers["Content-Security-Policy"])
-        self.assertEqual(self.client.get("/static/app.js").status_code, 200)
-        self.assertEqual(self.client.get("/api/health").get_json()["ai"], False)
+        with self.client.get("/") as r:
+            self.assertEqual(r.status_code, 200)
+            self.assertIn(
+                "default-src 'self'",
+                r.headers["Content-Security-Policy"],
+            )
+
+        with self.client.get("/static/app.js") as r:
+            self.assertEqual(r.status_code, 200)
+
+        with self.client.get("/api/health") as r:
+            self.assertEqual(r.get_json()["ai"], False)
 
 
 if __name__ == "__main__":
