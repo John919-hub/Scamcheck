@@ -137,7 +137,8 @@ class ReportStore:
         wanted = [(k, v) for k, v in self.identifiers(ex) if (k, v) not in set(protected)]
         ignored = len(self.identifiers(ex)) - len(wanted)
         stored, limited = 0, False
-        with closing(self._connect()) as con, con:
+        with closing(self._connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
             (today,) = con.execute(
                 "SELECT COUNT(*) FROM reports WHERE reporter=? AND day=?", (reporter, day)
             ).fetchone()
@@ -151,5 +152,6 @@ class ReportStore:
                     (kind, self._h(kind, value), reporter, day, now),
                 )
                 stored += cur.rowcount
+            con.commit()
         return {"stored": stored, "ignored": ignored, "limited": limited,
                 "considered": len(wanted)}

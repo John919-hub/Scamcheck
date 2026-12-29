@@ -211,6 +211,21 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(res["stored"], 2)
         self.assertTrue(res["limited"])
 
+    def test_concurrent_reports_cannot_exceed_daily_cap(self):
+        c, _ = make_checker()
+        c.reports.daily_cap = 2
+        barrier = threading.Barrier(12)
+        messages = [f"Send money to 07110000{i:02d}" for i in range(12)]
+
+        def submit(message):
+            barrier.wait()
+            return c.report(message, "", "ip-concurrent")
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            results = list(pool.map(submit, messages))
+
+        self.assertEqual(sum(r["stored"] for r in results), 2)
+
     def test_nothing_to_report(self):
         c, _ = make_checker()
         self.assertEqual(c.report("just words, no numbers", "", "ip-1")["reason"], "nothing_to_report")
