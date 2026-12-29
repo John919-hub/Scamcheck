@@ -56,7 +56,15 @@ class ReportStore:
     @staticmethod
     def _load_key(path):
         if path.exists():
-            return path.read_bytes()
+            key = path.read_bytes()
+            if len(key) != 32:
+                raise ValueError(
+                    f"Invalid report key at {path}: expected 32 bytes, got {len(key)}. "
+                    "Restore the original key or investigate the file; do not replace it "
+                    "if existing reports must remain verifiable."
+                )
+            return key
+
         path.parent.mkdir(parents=True, exist_ok=True)
         key = secrets.token_bytes(32)
         path.write_bytes(key)

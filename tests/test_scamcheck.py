@@ -213,6 +213,20 @@ class CommunityTests(unittest.TestCase):
         c, _ = make_checker()
         self.assertEqual(c.report("just words, no numbers", "", "ip-1")["reason"], "nothing_to_report")
 
+    def test_rejects_empty_report_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            key_path = Path(d) / "secret.key"
+            key_path.write_bytes(b"")
+            with self.assertRaises(ValueError):
+                ReportStore(Path(d) / "reports.db", key_path)
+
+    def test_rejects_wrong_length_report_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            key_path = Path(d) / "secret.key"
+            key_path.write_bytes(b"x" * 31)
+            with self.assertRaises(ValueError):
+                ReportStore(Path(d) / "reports.db", key_path)
+
 
 class FakeTransport:
     def __init__(self, reply_text):
