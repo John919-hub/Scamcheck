@@ -237,6 +237,18 @@ class AITests(unittest.TestCase):
         self.assertIsNone(parse_reply("this is safe"))
         self.assertIsNone(parse_reply('{"likelihood": "high"}'))
 
+    def test_parse_reply_rejects_non_integer_likelihood(self):
+        for value in ("true", "false", "75.5", '"75"', '"100"'):
+            with self.subTest(value=value):
+                self.assertIsNone(
+                    parse_reply(f'{{"likelihood": {value}, "tactics": ["upfront_fee"]}}')
+                )
+
+        self.assertEqual(
+            parse_reply('{"likelihood": 75, "tactics": ["upfront_fee"]}'),
+            {"likelihood": 75, "tactics": ["upfront_fee"]},
+        )
+
     def test_ai_adds_limited_risk_and_alone_cannot_reach_likely_scam(self):
         t = FakeTransport('{"likelihood": 100, "tactics": ["impersonation", "urgency_pressure"]}')
         c, _ = make_checker(ai=AIChecker("key", transport=t))

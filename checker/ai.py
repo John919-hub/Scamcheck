@@ -83,15 +83,22 @@ def parse_reply(raw):
         return None
     try:
         data = json.loads(m.group(0))
-        likelihood = int(data["likelihood"])
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, TypeError):
         return None
+
+    if not isinstance(data, dict):
+        return None
+
+    likelihood = data.get("likelihood")
+    if type(likelihood) is not int:
+        return None
+
     tactics = data.get("tactics", [])
     if not isinstance(tactics, list):
         tactics = []
     tactics = [t for t in tactics if isinstance(t, str) and t in TACTICS][:4]
-    return {"likelihood": max(0, min(100, likelihood)), "tactics": tactics}
 
+    return {"likelihood": max(0, min(100, likelihood)), "tactics": tactics}
 
 class AIChecker:
     def __init__(self, api_key, model="claude-haiku-5-5", version="2026-10-21",
