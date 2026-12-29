@@ -3,7 +3,9 @@ import os
 import sqlite3
 import sys
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -226,6 +228,22 @@ class CommunityTests(unittest.TestCase):
             key_path.write_bytes(b"x" * 31)
             with self.assertRaises(ValueError):
                 ReportStore(Path(d) / "reports.db", key_path)
+
+    def test_concurrent_key_creation_uses_one_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            key_path = Path(d) / "secret.key"
+            barrier = threading.Barrier(12)
+
+            def load_key():
+                barrier.wait()
+                return ReportStore._load_key(key_path)
+
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                keys = list(pool.map(lambda _: load_key(), range(12)))
+
+            self.assertTrue(all(len(key) == 32 for key in keys))
+            self.assertEqual(len(set(keys)), 1)
+            self.assertEqual(key_path.read_bytes(), keys[0])
 
 
 class FakeTransport:

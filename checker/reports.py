@@ -55,23 +55,50 @@ class ReportStore:
 
     @staticmethod
     def _load_key(path):
-        if path.exists():
-            key = path.read_bytes()
-            if len(key) != 32:
-                raise ValueError(
-                    f"Invalid report key at {path}: expected 32 bytes, got {len(key)}. "
-                    "Restore the original key or investigate the file; do not replace it "
-                    "if existing reports must remain verifiable."
-                )
-            return key
-
         path.parent.mkdir(parents=True, exist_ok=True)
+
+        try:
+            fd = os.open(
+                str(path),
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                0o600,
+            )
+        except FileExistsError:
+            # Another process may have created the file but not finished
+            # writing its 32-byte key yet. Wait briefly for that write.
+            key = b""
+            for _ in range(100):
+                try:
+                    key = path.read_bytes()
+                except FileNotFoundError:
+                    key = b""
+
+                if len(key) == 32:
+                    return key
+
+                time.sleep(0.05)
+
+            raise ValueError(
+                f"Invalid report key at {path}: expected 32 bytes, got {len(key)}. "
+                "Restore the original key or investigate the file; do not replace it "
+                "if existing reports must remain verifiable."
+            )
+
         key = secrets.token_bytes(32)
-        path.write_bytes(key)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(key)
+                f.flush()
+                os.fsync(f.fileno())
+        except Exception:
+            # Do not silently replace a possibly incomplete key.
+            raise
+
         try:
             os.chmod(path, 0o600)
         except OSError:
             pass
+
         return key
 
     def _h(self, label, value):
